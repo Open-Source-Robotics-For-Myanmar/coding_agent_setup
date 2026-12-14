@@ -15,7 +15,7 @@ RTX 3060 (`sm_86`) အတွက် `cuda13-older` build ကိုသုံးသ
 
 ```bash
 sudo apt install -y aria2
-mkdir -p "$HOME/tools/inkling-llama" && cd "$HOME/tools/inkling-llama"
+mkdir -p "$HOME/tools/coding_agent" && cd "$HOME/tools/coding_agent"
 aria2c -x 16 -s 16 -c -o llama.tar.gz \
   https://github.com/unslothai/llama.cpp/releases/download/b12966-mix-e49c75f/app-b12966-mix-e49c75f-linux-x64-cuda13-older.tar.gz
 mkdir -p llama.cpp && tar -xzf llama.tar.gz -C llama.cpp
@@ -30,7 +30,7 @@ mkdir -p llama.cpp && tar -xzf llama.tar.gz -C llama.cpp
 `libcudart.so.13` / `libcublas.so.13` မရှိလျှင် error မပြဘဲ CPU-only ဖြစ်သည်။ Local folder ထဲသာ ထည့်မည် (`sudo` မလို)။
 
 ```bash
-cd "$HOME/tools/inkling-llama"
+cd "$HOME/tools/coding_agent"
 mkdir -p wheels cuda13-libs
 aria2c -x 16 -s 16 -c -d wheels \
   https://files.pythonhosted.org/packages/2e/24/d1558f3b68b1d26e706813b1d10aa1d785e4698c425af8db8edc3dced472/nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
@@ -39,7 +39,7 @@ aria2c -x 16 -s 16 -c -d wheels \
 for w in wheels/*.whl; do python3 -m zipfile -e "$w" cuda13-libs; done
 rm -rf wheels
 
-export LD_LIBRARY_PATH="$HOME/tools/inkling-llama/cuda13-libs/nvidia/cu13/lib"
+export LD_LIBRARY_PATH="$HOME/tools/coding_agent/cuda13-libs/nvidia/cu13/lib"
 ./llama.cpp/llama-server --list-devices
 ```
 
@@ -136,8 +136,8 @@ ls -lh
 အောက်က ၅.၁ / ၅.၂ / ၅.၃ မှ **တစ်ခုကိုသာ** run ပါ။ သုံးခုလုံးတွင် အောက်က `cd` နှင့် `LD_LIBRARY_PATH` ကို အရင်ပြင်ပါ။
 
 ```bash
-cd "$HOME/tools/inkling-llama"
-export LD_LIBRARY_PATH="$HOME/tools/inkling-llama/cuda13-libs/nvidia/cu13/lib"
+cd "$HOME/tools/coding_agent"
+export LD_LIBRARY_PATH="$HOME/tools/coding_agent/cuda13-libs/nvidia/cu13/lib"
 ```
 
 ### $\color{cyan}{\text{၅.၁ Inkling 2 Mini}}$
@@ -166,7 +166,7 @@ export LD_LIBRARY_PATH="$HOME/tools/inkling-llama/cuda13-libs/nvidia/cu13/lib"
   --alias inkling-2-mini \
   --host 0.0.0.0 \
   --port 8081 \
-  --slot-save-path "$HOME/tools/inkling-llama/slots"
+  --slot-save-path "$HOME/tools/coding_agent/slots"
 ```
 
 `-cmoe --moe-cache-mib auto` က MoE expert ကို RAM ထဲထားပြီး မကြာခဏသုံးသော expert များကို VRAM ထဲ cache လုပ်သည်။
@@ -203,7 +203,7 @@ export LD_LIBRARY_PATH="$HOME/tools/inkling-llama/cuda13-libs/nvidia/cu13/lib"
   --alias qwen3.6-35b-a3b \
   --host 0.0.0.0 \
   --port 8081 \
-  --slot-save-path "$HOME/tools/inkling-llama/slots"
+  --slot-save-path "$HOME/tools/coding_agent/slots"
 ```
 
 Sampling သည် model card ၏ **instruct (non-thinking)** values ဖြစ်သည်။ thinking mode လိုလျှင် `--chat-template-kwargs '{"enable_thinking": true}'` နှင့် `--temp 1.0 --top-p 0.95 --presence-penalty 1.5` ကို သုံးပါ။
@@ -239,7 +239,7 @@ Qwen3-Coder သည် MoE ဖြစ်လို့ `-cmoe --moe-cache-mib auto` 
   --alias qwen3-coder-30b-a3b \
   --host 0.0.0.0 \
   --port 8081 \
-  --slot-save-path "$HOME/tools/inkling-llama/slots"
+  --slot-save-path "$HOME/tools/coding_agent/slots"
 ```
 
 - Sampling သည် model card ၏ တန်ဖိုးများ ဖြစ်သည်။ Thinking မပါသဖြင့် `--reasoning-effort` မလိုပါ။

@@ -54,8 +54,8 @@
 လက်ရှိ `131072` ၏ မြန်နှုန်း (`~85 tok/s` prompt, `~13 tok/s` generation) အတိုင်းနီးပါး ရပြီး context ၂ ဆကျော် (`294912`) သုံးလိုလျှင် (`q8_0` KV cache သည် အရည်အသွေး ဆုံးရှုံးမှု မရှိသလောက်နည်းသည်)-
 
 ```bash
-cd "$HOME/tools/inkling-llama"
-export LD_LIBRARY_PATH="$HOME/tools/inkling-llama/cuda13-libs/nvidia/cu13/lib"
+cd "$HOME/tools/coding_agent"
+export LD_LIBRARY_PATH="$HOME/tools/coding_agent/cuda13-libs/nvidia/cu13/lib"
 
 ./llama.cpp/llama-server \
   --model "$HOME/models/Inkling-2-Mini-GGUF/Inkling-2-Mini-UD-Q4_K_XL.gguf" \
@@ -76,8 +76,8 @@ export LD_LIBRARY_PATH="$HOME/tools/inkling-llama/cuda13-libs/nvidia/cu13/lib"
 Codebase အကြီးများအတွက် `524288` (512K) ကို မြန်နှုန်းသင့်တင့်စွာ (`~84.5 tok/s` prompt, `~9.1 tok/s` generation) သုံးလိုလျှင်-
 
 ```bash
-cd "$HOME/tools/inkling-llama"
-export LD_LIBRARY_PATH="$HOME/tools/inkling-llama/cuda13-libs/nvidia/cu13/lib"
+cd "$HOME/tools/coding_agent"
+export LD_LIBRARY_PATH="$HOME/tools/coding_agent/cuda13-libs/nvidia/cu13/lib"
 
 ./llama.cpp/llama-server \
   --model "$HOME/models/Inkling-2-Mini-GGUF/Inkling-2-Mini-UD-Q4_K_XL.gguf" \
@@ -96,8 +96,8 @@ export LD_LIBRARY_PATH="$HOME/tools/inkling-llama/cuda13-libs/nvidia/cu13/lib"
 Model ၏ အမြင့်ဆုံး `1048576` (1M tokens) အပြည့်ကို GPU prompt acceleration မပျက်ဘဲ တည်ငြိမ်စွာ သုံးလိုလျှင် (`--no-mmproj-offload` က vision encoder `~610 MiB` ကို CPU RAM တွင်ထားပေးသဖြင့် desktop/browser VRAM အတက်အကျကြောင့် OOM မဖြစ်အောင် ကာကွယ်ပေးသည်)-
 
 ```bash
-cd "$HOME/tools/inkling-llama"
-export LD_LIBRARY_PATH="$HOME/tools/inkling-llama/cuda13-libs/nvidia/cu13/lib"
+cd "$HOME/tools/coding_agent"
+export LD_LIBRARY_PATH="$HOME/tools/coding_agent/cuda13-libs/nvidia/cu13/lib"
 
 ./llama.cpp/llama-server \
   --model "$HOME/models/Inkling-2-Mini-GGUF/Inkling-2-Mini-UD-Q4_K_XL.gguf" \

@@ -42,7 +42,7 @@ import requests  # noqa: E402
 # Constants & Soothing Palette (Calm Dark Sage)
 # ---------------------------------------------------------------------------
 HOME = Path.home()
-DEFAULT_WORK_DIR = HOME / "tools" / "inkling-llama"
+DEFAULT_WORK_DIR = HOME / "tools" / "coding_agent"
 DEFAULT_SLOT_SAVE_PATH = DEFAULT_WORK_DIR / "slots"
 DEFAULT_CUDA_LIB_DIR = DEFAULT_WORK_DIR / "cuda13-libs" / "nvidia" / "cu13" / "lib"
 DEFAULT_SERVER_BIN = "./llama.cpp/llama-server"
@@ -657,7 +657,7 @@ class SimpleInklingServerApp(tk.Tk):
         self._last_probe = ProbeStatus()
         self._status_queue: queue.Queue[tuple[ProbeStatus, str]] = queue.Queue(maxsize=2)
 
-        self.title("Local GGUF Model Server")
+        self.title("Coding Agent Local Server")
         self.geometry("860x580")
         self.minsize(740, 480)
         self.configure(bg=PALETTE["bg_main"])
@@ -794,7 +794,7 @@ class SimpleInklingServerApp(tk.Tk):
 
         left_h = ttk.Frame(header, style="Main.TFrame")
         left_h.grid(row=0, column=0, sticky="w")
-        ttk.Label(left_h, text="Local GGUF Model Server", style="Title.TLabel").pack(anchor="w")
+        ttk.Label(left_h, text="Coding Agent Local Server", style="Title.TLabel").pack(anchor="w")
         ttk.Label(left_h, textvariable=self.hw_var, style="Sub.TLabel").pack(anchor="w", pady=(2, 0))
 
         self.status_badge = tk.Label(

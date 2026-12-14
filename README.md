@@ -48,7 +48,7 @@ Cloud API မလိုပါ။ Model ဖိုင် GGUF များကို
 ## $\color{red}{\text{ပုံစံ (Architecture)}}$
 
 ```text
-  $HOME/tools/inkling-llama/llama.cpp/llama-server   --host 0.0.0.0 --port 8081
+  $HOME/tools/coding_agent/llama.cpp/llama-server   --host 0.0.0.0 --port 8081
         ▲ alias: inkling-2-mini | qwen3.6-35b-a3b | qwen3-coder-30b-a3b
         │  OpenAI-compatible /v1/chat/completions
         ├── VS Code Copilot Chat  (chatLanguageModels.json)

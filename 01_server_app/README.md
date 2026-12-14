@@ -56,8 +56,8 @@ GUI မဖွင့်ဘဲ configuration နဲ့ server status စစ်ရ�
 
 ## $\color{red}{\text{လိုအပ်သော ဖိုင်များ}}$
 
-- `llama-server` — ပုံမှန်အားဖြင့် `$HOME/tools/inkling-llama/llama.cpp/llama-server` မှာ ရှိရမယ်။
-- CUDA 13 libraries — ပုံမှန်အားဖြင့် `$HOME/tools/inkling-llama/cuda13-libs/nvidia/cu13/lib` မှာ ရှိရမယ်။
+- `llama-server` — ပုံမှန်အားဖြင့် `$HOME/tools/coding_agent/llama.cpp/llama-server` မှာ ရှိရမယ်။
+- CUDA 13 libraries — ပုံမှန်အားဖြင့် `$HOME/tools/coding_agent/cuda13-libs/nvidia/cu13/lib` မှာ ရှိရမယ်။
 - Model files — `$HOME/models` အောက်မှာ ထားပါ။ Vision သုံးမယ်ဆိုရင် model နဲ့ `mmproj*.gguf` ကို folder တူမှာ ထားပါ။
 - Python — `python3-venv` နဲ့ Tkinter လိုပါတယ်။ Ubuntu မှာ Tkinter မရှိရင် `sudo apt install python3-tk` ကို run ပါ။
 
