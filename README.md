@@ -1,6 +1,6 @@
 <div align="center">
 
-# $\color{#00c853}{\text{Inkling 2 Mini Local Setup — llama.cpp + Coding Agents}}$
+# $\color{#00c853}{\text{Coding Agent Local Setup — llama.cpp + Coding Agents}}$
 
 **A local coding agent that writes, builds and tests ROS 2 packages and nodes.**
 
