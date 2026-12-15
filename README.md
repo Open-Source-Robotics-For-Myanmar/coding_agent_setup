@@ -2,70 +2,116 @@
 
 # $\color{#00c853}{\text{Coding Agent Local Setup — llama.cpp + Coding Agents}}$
 
-**A local coding agent that writes, builds and tests ROS 2 packages and nodes.**
+**Local coding agent workflow for building, editing, and testing ROS 2 packages on a 12 GB GPU.**
 
-![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
-![Models](https://img.shields.io/badge/models-Inkling%202%20Mini%20%7C%20Qwen3.6%2F3--Coder-purple)
-![Quant](https://img.shields.io/badge/GGUF-llama.cpp-lightgrey)
-![Clients](https://img.shields.io/badge/clients-VS%20Code%20Copilot%20%7C%20OpenCode-blueviolet)
+![OS](https://img.shields.io/badge/OS-Ubuntu%2022.04-E95420?logo=ubuntu&logoColor=white)
+![GPU](https://img.shields.io/badge/GPU-RTX%203060%2012GB-76B900?logo=nvidia&logoColor=white)
+![Backend](https://img.shields.io/badge/Backend-llama.cpp%20CUDA%2013-lightgrey)
+![Clients](https://img.shields.io/badge/Clients-VS%20Code%20Copilot%20%7C%20OpenCode-blueviolet)
+![License](https://img.shields.io/badge/License-Apache--2.0-blue)
 
-[Model ရွေးချယ်မှု](#model-selection) · [Quick Start](#quick-start) · [Client GUI](#client-gui) · [Time Logs](#task-time-logs)
+[Features](#features) · [Architecture](#architecture) · [Quick Start](#quick-start) · [Models](#models) · [Benchmarks](#benchmarks) · [Docs](#documentation)
 
 </div>
 
-RTX 3060 (12 GB) + 64 GB RAM ရှိသော Ubuntu 22.04 desktop တစ်လုံးပေါ်မှာ open-weight coding model များ (**Inkling 2 Mini**, **Qwen3.6-35B-A3B**, **Qwen3-Coder-30B-A3B-Instruct**) ကို `llama.cpp` ဖြင့် local server အဖြစ် run ပြီး **VS Code Copilot** နှင့် **OpenCode** တို့မှ OpenAI-compatible endpoint အနေဖြင့် ချိတ်သုံးရန် repository ဖြစ်သည်။
+> [!NOTE]
+> 100% local, zero cloud API. `Ubuntu 22.04` (`i7-11700` · `RTX 3060 12 GB` · `64 GB RAM`) ပေါ်တွင် `26B–35B` MoE coding model များကို `llama.cpp` ဖြင့် run ပြီး **VS Code Copilot** နှင့် **OpenCode** တို့မှ ချိတ်ဆက်အသုံးပြုရန် ဖြစ်သည်။
 
-Cloud API မလိုပါ။ Model ဖိုင် GGUF များကို disk ပေါ်တွင်ထားပြီး GPU + RAM hybrid offload (`-cmoe --moe-cache-mib auto`) ဖြင့် 12 GB VRAM ထဲမှာ ဖွင့်နိုင်သည့် quant များကိုသာ အသုံးပြုထားသည်။
+<div align="center">
+  <a href="./assets/server.png"><img src="./assets/server.png" alt="llama-server running" width="100%" /></a>
+  <br />
+  <sub><code>llama-server</code> — <code>~35–42 tok/s</code> prompt eval · <code>~13.2 tok/s</code> generation · LCP slot cache reuse</sub>
+</div>
 
-![llama.cpp server running](./assets/server.png)
+<a id="features"></a>
+## $\color{red}{\text{Key Features}}$
 
-> ပုံတွင် `llama-server` က `~20–40 tok/s` prompt eval နှင့် `~13 tok/s` generation ဖြင့် slot အများ အလှည့်ကျ လုပ်ဆောင်နေသည်ကို တွေ့ရသည်။
+- **Hybrid GPU + RAM Offload** — `-cmoe --moe-cache-mib auto` ဖြင့် `12 GB` VRAM ပေါ်တွင် `256K` context အထိ run နိုင်သည်။
+- **3 Pre-Tuned Coding Models** — `Inkling 2 Mini`, `Qwen3.6-35B-A3B`, `Qwen3-Coder-30B-A3B` တို့အတွက် sampling, KV cache နှင့် vision config များ ပါဝင်သည်။
+- **Desktop GUI Suite** — Server runner (`01_server_app`) နှင့် Client configurators (`02_copilot_client_app`, `03_opencode_client_app`) + live `/slots` token meter ပါသည်။
+- **Zero System Pollution** — System CUDA မပြောင်းဘဲ local CUDA 13 libraries (`LD_LIBRARY_PATH`) ဖြင့်သာ အလုပ်လုပ်သည်။
 
-## $\color{red}{\text{ဤ Repo က ဘာတွေ လုပ်ပေးသလဲ}}$
+<details>
+<summary><b>GUI Apps Preview (Server · VS Code Copilot · OpenCode)</b></summary>
+<br />
+<table>
+  <tr>
+    <th width="33.3%">01 Server Runner</th>
+    <th width="33.3%">02 Copilot Config</th>
+    <th width="33.3%">03 OpenCode Config</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="./01_server_app/assets/gui_app.png"><img src="./01_server_app/assets/gui_app.png" alt="Server GUI" width="100%" /></a>
+      <br />
+      <sub>Model picker · KV/Ctx · Live logs</sub>
+    </td>
+    <td align="center">
+      <a href="./02_copilot_client_app/assets/client_app.png"><img src="./02_copilot_client_app/assets/client_app.png" alt="Copilot Config GUI" width="100%" /></a>
+      <br />
+      <sub><code>chatLanguageModels.json</code> · <code>/slots</code> bar</sub>
+    </td>
+    <td align="center">
+      <a href="./03_opencode_client_app/assets/client_app.png"><img src="./03_opencode_client_app/assets/client_app.png" alt="OpenCode Config GUI" width="100%" /></a>
+      <br />
+      <sub><code>opencode.jsonc</code> merge · <code>/slots</code> bar</sub>
+    </td>
+  </tr>
+</table>
+</details>
 
-| အပိုင်း | ဘာလဲ | ဘယ်မှာ |
-|---|---|---|
-| Local server (CLI) | `llama.cpp` CUDA 13 build နှင့် model သုံးခုအတွက် run command များ | `README/01_...server_side.md` |
-| Local server (GUI) | Model ရွေး၊ context/KV/vision/thinking ချိန်၊ Start/Stop နှိပ်ရုံဖြင့် run စေသော Tkinter app | `01_server_app/` |
-| VS Code Copilot | Custom Endpoint (BYOK) ဖြင့် ချိတ် | `README/02_link_with_vs_code_(client_side).md` |
-| VS Code config GUI | `chatLanguageModels.json` ကို GUI မှရေးပေးသည် | `02_copilot_client_app/` |
-| OpenCode | `llama-cpp` provider (`opencode.jsonc`) ဖြင့် ချိတ် | `README/03_link_with_vs_open_code_(client_side).md` |
-| OpenCode config GUI | `opencode.jsonc` ကို merge လုပ်ပြီး ရေးပေးသည် | `03_opencode_client_app/` |
-| ရွေးချယ်မှု | Model ၅ ခုကို speed/quality နှိုင်းယှဉ်ထားသော rank table | `README/99_recommended_models.md` |
-| Spec | စက်၏ hardware အခြေအနေ နှင့် local hosting သုံးသပ်ချက် | `README/desktop_specs.md` |
+<a id="architecture"></a>
+## $\color{red}{\text{Architecture}}$
 
-<a id="model-selection"></a>
-## $\color{red}{\text{Model ရွေးချယ်မှု (12 GB VRAM)}}$
+```mermaid
+flowchart TB
+    Models["GGUF Models: inkling-2-mini · qwen3.6-35b-a3b · qwen3-coder-30b-a3b"]
+    Server["llama-server (--host 0.0.0.0 --port 8081)"]
+    ServerGUI["01_server_app (Tkinter Server Runner)"]
 
-| Model | Size / Active | Quant (default) | Speed (12 GB) | Vision | အသုံးပြုသည့်နေရာ |
-|---|---|---|---|---|---|
-| **Inkling 2 Mini** | 26.2B / 3.4B active | `UD-Q4_K_XL` 17.6 GB (hybrid) | ~12–22 tok/s | ✅ | SWE-bench 79.2% — multi-file repo-wide edit |
-| **Qwen3.6-35B-A3B** | 35B / ~3B active (MoE) | `UD-IQ3_S` 13.7 GB | ~14–24 tok/s | ✅ | newest MoE, tool calling, thinking ဖွင့်/ပိတ် |
-| **Qwen3-Coder-30B-A3B** | 30.5B / 3.3B active (MoE) | `UD-Q3_K_XL` 13.8 GB | ~15–25 tok/s | ❌ | syntax တိကျ၊ `rclcpp`/`rclpy`/CMake |
+    Copilot["VS Code Copilot Chat (chatLanguageModels.json)"]
+    OpenCode["OpenCode CLI / IDE (opencode.jsonc)"]
+    CopilotGUI["02_copilot_client_app (Config + /slots Monitor)"]
+    OpenCodeGUI["03_opencode_client_app (JSONC Merge + /slots Monitor)"]
 
-အသေးစိတ်ကို [`README/99_recommended_models.md`](./README/99_recommended_models.md) တွင် ကြည့်ပါ။
+    Models -->|"RTX 3060 12GB + 64GB RAM (-cmoe)"| Server
+    ServerGUI -.->|"Start / Stop / Env"| Server
 
-## $\color{red}{\text{ပုံစံ (Architecture)}}$
+    Server -->|"OpenAI /v1/chat/completions"| Copilot
+    Server -->|"OpenAI /v1/chat/completions"| OpenCode
+    Server -.->|"/v1/models & /slots"| CopilotGUI
+    Server -.->|"/v1/models & /slots"| OpenCodeGUI
 
-```text
-  $HOME/tools/coding_agent/llama.cpp/llama-server   --host 0.0.0.0 --port 8081
-        ▲ alias: inkling-2-mini | qwen3.6-35b-a3b | qwen3-coder-30b-a3b
-        │  OpenAI-compatible /v1/chat/completions
-        ├── VS Code Copilot Chat  (chatLanguageModels.json)
-        └── OpenCode              (opencode.jsonc → providers.llama-cpp)
+    CopilotGUI -.->|"Save config"| Copilot
+    OpenCodeGUI -.->|"Merge config"| OpenCode
+
+    classDef modelStyle fill:#4e342e,stroke:#ffb74d,stroke-width:2px,color:#fff8e1
+    classDef serverStyle fill:#1b5e20,stroke:#66bb6a,stroke-width:2px,color:#e8f5e9
+    classDef copilotStyle fill:#0d47a1,stroke:#64b5f6,stroke-width:2px,color:#e3f2fd
+    classDef opencodeStyle fill:#4a148c,stroke:#ce93d8,stroke-width:2px,color:#f3e5f5
+    classDef guiStyle fill:#263238,stroke:#80cbc4,stroke-width:1.5px,color:#eceff1
+
+    class Models modelStyle
+    class Server serverStyle
+    class Copilot copilotStyle
+    class OpenCode opencodeStyle
+    class ServerGUI,CopilotGUI,OpenCodeGUI guiStyle
 ```
 
-- Server တစ်ကြိမ်လျှင် **model တစ်ခုသာ** run နိုင်သည်။ Client ဘက်မှာ လက်ရှိ run နေသော `--alias` နှင့် ကိုက်ညီသည့် entry ကို ရွေးပါ။
-- `id` / `modelID` သည် `--alias` နှင့် တိတိကျကျ တူရမည်။
+| Module | Role | Target / Config | Guide |
+|---|---|---|---|
+| **Server** | `llama.cpp` + CUDA 13 setup, CLI commands, Tkinter GUI | `llama-server` (`:8081`) | [`01_server_app/README.md`](./01_server_app/README.md) |
+| **Copilot** | Custom Endpoint (BYOK) setup & monitor GUI | `chatLanguageModels.json` | [`02_copilot_client_app/README.md`](./02_copilot_client_app/README.md) |
+| **OpenCode** | OpenCode v2.4.6 setup, JSONC merge & monitor GUI | `opencode.jsonc` | [`03_opencode_client_app/README.md`](./03_opencode_client_app/README.md) |
 
 <a id="quick-start"></a>
-## $\color{red}{\text{စတင်အသုံးပြုရန် (Quick Start)}}$
+## $\color{red}{\text{Quick Start}}$
 
-**၁။ Server + Model ပြင်ဆင်**
+**Prerequisites**: `Ubuntu 22.04` · `NVIDIA Driver` (CUDA 13.0) · `~66 GB` free disk · `python3-venv` · `python3-tk`
 
-[`README/01_inkling_2_mini_local_server_setup_(server_side).md`](./README/01_inkling_2_mini_local_server_setup_(server_side).md) ကို အစဉ်လိုက် လုပ်ပါ — llama.cpp release ဒေါင်း၊ CUDA 13 lib ထည့်၊ model ဒေါင်း၊ server run။ ပထမအကြိမ်သာ အဆင့် ၂–၄ လုပ်ရပြီး နောက်ကြိမ်များတွင် server run ရုံပါ။
+### $\color{cyan}{\text{Step 1 — Server Setup & Start}}$
 
-**၂။ (သို့) GUI ဖြင့် run**
+[`01_server_app/README.md`](./01_server_app/README.md) အတိုင်း `llama.cpp`, local CUDA 13 libs နှင့် model GGUF များ ထည့်ပြီး run ပါ:
 
 ```bash
 cd 01_server_app
@@ -73,99 +119,83 @@ cd 01_server_app
 ./run.sh         # GUI ဖွင့် → Model ရွေး → ▶ Start
 ```
 
-**၃။ Client ချိတ်**
+### $\color{cyan}{\text{Step 2 — Verify Endpoint}}$
 
 ```bash
-curl http://192.168.1.34:8081/v1/models   # alias များ မြင်ရမည်
+curl http://192.168.1.34:8081/v1/models
 ```
 
-| Client | လုပ်ရန် |
-|---|---|
-| VS Code Copilot | `Ctrl+Shift+P` → `Chat: Manage Language Models` → Custom Endpoint → JSON config ထည့် |
-| OpenCode | `~/.config/opencode/opencode.jsonc` တွင် `providers.llama-cpp` ထည့် (သို့) `03_opencode_client_app` GUI ကိုသုံး |
+### $\color{cyan}{\text{Step 3 — Connect a Coding Client}}$
 
-<a id="client-gui"></a>
-## $\color{red}{\text{Client GUI များ}}$
+Client GUI နှစ်ခုလုံးတွင် `./setup_env.sh && ./run.sh` ဖြင့် config တိုက်ရိုက်သိမ်းနိုင်ပြီး `/slots` မှ context token usage ကို 10 စက္ကန့်တိုင်း ပြပေးသည်။
 
-### $\color{cyan}{\text{Local GGUF Model Server}}$
-
-`01_server_app/app.py` သည် single-file Tkinter app ဖြစ်ပြီး `llama-server` command ကို အလိုအလျောက် တည်ဆောက်ပေးသည်။ Model ရွေးလိုက်လျှင် context ကို `256K` ဖြင့် စတင်ပြီး dropdown မှ `2K` မှ `1M` အထိ ပြောင်းနိုင်သည်။ KV cache (`q8_0` / `q4_0` — Qwen3-Coder တွင် `q4_0`), `mmproj` vision ချိတ်, `-cmoe`, `-fa on`, `-ngl 99` တို့ကို model အလိုက် ချိန်ပေးသည်။ Thinking toggle, Vision toggle, Parallel (1–4), Host/Port, Start/Stop/Restart နှင့် live log console ပါသည်။
-
-### $\color{cyan}{\text{VS Code Copilot Client Config}}$
-
-Dropdown မှ Model / Context Size / Max Output / `toolCalling` / `vision` / `apiType` ရွေးပြီး `~/.config/Code/User/chatLanguageModels.json` သို့ တိုက်ရိုက်သိမ်းပေးသည်။ `/v1/models` နှင့် `/slots` ကို စစ်ပြီး server status နှင့် context token usage progress bar ကို ပြသည် (10 စက္ကန့်တိုင်း update)။
-
-### $\color{cyan}{\text{OpenCode Client Config}}$
-
-`~/.config/opencode/opencode.jsonc` ထဲက `providers.llama-cpp` entry ကို **merge** လုပ်ပြီး ရေးပေးသည် (ရှိပြီးသား provider/model မပျက်၊ JSONC comment ပါ parse နိုင်သည်)။ Model/Context/Max Output/tools/input(image) ကို ရွေးနိုင်သည်။
-
-## $\color{red}{\text{Copilot နဲ့ OpenCode ကို ဘာကြောင့် သုံးသလဲ}}$
-
-- **VS Code Copilot Agent** — VS Code ထဲမှာပဲ file တွေဖတ်၊ ပြင်ပြီး coding task တွေကို ဆက်လုပ်နိုင်တဲ့ ရင်းနှီးလွယ်သော UI ဖြစ်သည်။ မြန်မာလို instruction ရိုက်ပေးနိုင်ပြီး အဖြေက အသုံးပြုနေသော local model ပေါ်မူတည်သည်။ VS Code ကို နေ့စဉ်သုံးသူအတွက် စတင်သုံးရလွယ်သည်။
-- **OpenCode** — terminal အခြေပြု coding workflow ကို ကြိုက်သူအတွက် သင့်တော်သည်။ ဘယ်ဖိုင်တွေကို context ထဲထည့်မလဲ ရွေးချယ်ထိန်းချုပ်ပြီး task အလိုက် token သုံးစွဲမှုကို လျှော့ချနိုင်သည်။ Conversation ရှည်လာလျှင် အဟောင်းတွေကို summary လုပ်ပြီး နေရာလွတ်ပေးသော automatic compaction ကို ပုံမှန်ဖွင့်ထားသည် ([အသေးစိတ်](https://opencode.ai/docs/compaction/))။ သို့သော် server ရဲ့ `--ctx-size` ကန့်သတ်ချက်ကို မကျော်နိုင်သလို limit မဖြစ်အောင် အာမခံတာလည်း မဟုတ်ပါ။ Token ပမာဏက task၊ model နဲ့ ပေးထားသော context အပေါ် မူတည်သည်။
-- **နှစ်ခုလုံးကို ထားရသည့်အကြောင်း** — Copilot က ရင်းနှီးလွယ်သော VS Code UI နဲ့ မြန်မာလို prompt ပေးရန် အဆင်ပြေပြီး၊ OpenCode က terminal workflow နဲ့ context ကို ကိုယ်တိုင်ထိန်းချုပ်ရန် အဆင်ပြေသည်။ ဒီ repo မှာ နှစ်ခုလုံးက cloud API မဟုတ်ဘဲ တူညီသော local `llama.cpp` server ကို ချိတ်သုံးသည်။
-
-## $\color{red}{\text{အရေးကြီးစရာများ}}$
-
-- **Driver/CUDA မပြောင်း** — system CUDA မထိ၊ `LD_LIBRARY_PATH` ဖြင့် local CUDA 13 lib ကိုသာ ညွှန်သည်။
-- **`--jinja` မဖြစ်မနေလို** — tool calling နှင့် chat template အတွက်။ မပါလျှင် Qwen model များမှာ `<|im_start|>` များ အဖြေထဲ ထွက်လာနိုင်သည်။
-- **`--n-predict -1`** — thinking model များမှာ output လမ်းခုလတ် ရပ်ခြင်းကို ရှောင်ရန်။
-- **Qwen3-Coder တွင် `-ctk q4_0 -ctv q4_0`** — layer 48 လုံး full attention ဖြစ်လို့ `256K` context ကို 12 GB ထဲ ဆံ့စေရန်။
-- **`maxInputTokens + maxOutputTokens <= context`** — `context` သည် client config ထဲကတန်ဖိုးဖြစ်ပြီး server `--ctx-size` နဲ့လည်း ကိုက်ညီရမည်။ Default `256K` အတွက် input နဲ့ output ပေါင်းလဒ်ကို `262144` မကျော်စေရပါ။
-- **Server တစ်ခုသာ** — GUI နှင့် CLI ကို တစ်ချိန်တည်း run မလုပ်ပါ။ ရှိပြီးသား ရှင်းပါ။
-
-## $\color{red}{\text{Folder အဖွဲ့စည်းပုံ}}$
-
-```text
-inkling_2_mini_setup/
-├── README.md                      # ဒီဖိုင်
-├── assets/                        # README ပုံများ (server, copilot, opencode)
-├── README/
-│   ├── 01_inkling_2_mini_local_server_setup_(server_side).md
-│   ├── 02_link_with_vs_code_(client_side).md
-│   ├── 03_link_with_vs_open_code_(client_side).md
-│   ├── 99_recommended_models.md
-│   └── desktop_specs.md
-├── 01_server_app/                 # Tkinter GUI server runner
-├── 02_copilot_client_app/         # VS Code Copilot config GUI
-├── 03_opencode_client_app/        # OpenCode config GUI
-├── To_Learn/                      # context size စမ်းသပ်ချက်များ
-├── Question_&_Answer/             # Q&A
-└── .output_analysis/              # Copilot / OpenCode task time logs
-```
-
-<a id="task-time-logs"></a>
-## $\color{red}{\text{လက်တွေ့ စမ်းသပ်ချက် (Task Time Logs)}}$
-
-အလားတူ task များကို client နှစ်ခုစီဖြင့် run ပြီး ကြာချိန်ကို `.output_analysis/` တွင် မှတ်ထားသည် (6-task benchmark: greeting → repo read → `turtlesim` ROS 2 package → radius adjust → infinity loop)။
-
-| Client | Model | Total duration |
+| Client | Workflow | Setup Guide |
 |---|---|---|
-| OpenCode | Inkling 2 Mini | 50 mins 7 secs |
-| OpenCode | Qwen3.6-35B-A3B | 2 mins 55 secs |
-| OpenCode | Qwen3-Coder-30B-A3B | 6 mins 49 secs |
-| VS Code Copilot | Inkling 2 Mini | 57 mins |
-| VS Code Copilot | Qwen3.6-35B-A3B | 6 mins 20 secs |
-| VS Code Copilot | Qwen3-Coder-30B-A3B | 13 mins 16 secs |
+| **VS Code Copilot** | IDE Chat UI (`Ask` / `Agent` mode) ဖြင့် code edit လုပ်ရန် | [`02_copilot_client_app/README.md`](./02_copilot_client_app/README.md) |
+| **OpenCode** | Terminal workflow နှင့် context ကိုယ်တိုင်ထိန်းချုပ်ရန် | [`03_opencode_client_app/README.md`](./03_opencode_client_app/README.md) |
 
-### $\color{cyan}{\text{OpenCode + Qwen3.6-35B-A3B (ROS 2 turtlesim task)}}$
+<a id="models"></a>
+## $\color{red}{\text{Supported Models (12 GB VRAM)}}$
 
-![OpenCode session](./assets/opencode.png)
+> [!IMPORTANT]
+> `llama-server` တစ်ကြိမ်လျှင် **model တစ်ခုသာ** run နိုင်သည်။ Client config ရှိ `id` / `modelID` သည် server `--alias` နှင့် တိတိကျကျ တူရမည်။
 
-ပုံတွင် OpenCode က `Qwen3.6-35B-A3B` (`~38.9 tok/s`) ဖြင့် `turtlesim_circle` package ကို ဖန်တီး၊ `package.xml` တွင် `geometry_msgs` dependency ထည့်၊ `CMakeLists.txt` ကို `ament` target ဖြင့် ပြင်၊ ထပ်ဖွင့်ထားသော `circle_node` နှစ်ခုကို `pkill` ဖြင့် ရှင်းပေးနေသည်ကို တွေ့ရသည်။
+| Model | Total / Active | Default Quant | Default KV | Vision | Best For |
+|---|---|---|---|---|---|
+| **Inkling 2 Mini** | 26.2B / 3.4B | `UD-Q4_K_XL` (17.6 GB) | `q8_0` | ✅ | Multi-file repo edits (SWE-bench 79.2%) |
+| **Qwen3.6-35B-A3B** | 35B / ~3B (MoE) | `UD-IQ3_S` (13.7 GB) | `q8_0` | ✅ | Fast tool calling, thinking toggle |
+| **Qwen3-Coder-30B-A3B** | 30.5B / 3.3B (MoE) | `UD-Q3_K_XL` (13.8 GB) | `q4_0` | ❌ | `rclcpp` / `rclpy` / CMake syntax တိကျမှု |
 
-### $\color{cyan}{\text{VS Code Copilot (Inkling 2 Mini)}}$
+> [!TIP]
+> - **`--jinja` & `--n-predict -1`**: Tool calling နှင့် thinking output လမ်းခုလတ် မရပ်စေရန် မဖြစ်မနေ လိုသည်။
+> - **Qwen3-Coder (`-ctk q4_0 -ctv q4_0`)**: Layer 48 လုံး full attention ဖြစ်လို့ `256K` ကို `12 GB` VRAM ထဲ ဆံ့စေရန် သုံးသည်။
+> - **Context Budget**: `maxInputTokens + maxOutputTokens <= 262144` (server `--ctx-size`)။ GUI နှင့် CLI server ကို တစ်ချိန်တည်း run မလုပ်ပါနှင့်။
 
-![VS Code Copilot](./assets/copilot.png)
+<a id="benchmarks"></a>
+## $\color{red}{\text{ROS 2 Benchmarks}}$
 
-Model picker တွင် `Inkling 2 Mini · 131K` ကို ရွေးထားပြီး Agent mode ဖြင့် markdown setup guide ကို ဖတ်ကာ instruct ပေးနေသည်။
+ROS 2 `turtlesim` task များကို local `RTX 3060 12 GB` server ပေါ်တွင် စမ်းသပ်ထားသော ရလဒ်များ:
+
+| Client | Model | Tasks | Total Duration | Performance Log |
+|---|---|---:|---|---|
+| **OpenCode** | **Qwen3.6-35B-A3B** | 4 | **2 mins 55 secs** | [`opencode/2_Qwen3.6_35B_A3B`](./.output_analysis/opencode_output_analysis/2_Qwen3.6_35B_A3B_performance.md) |
+| **OpenCode** | Qwen3-Coder-30B-A3B | 5 | 6 mins 49 secs | [`opencode/3_Qwen3_Coder_30B_A3B`](./.output_analysis/opencode_output_analysis/3_Qwen3_Coder_30B_A3B_performance.md) |
+| **OpenCode** | Inkling 2 Mini | 6 | 50 mins 7 secs | [`opencode/1_inkling_2_mini`](./.output_analysis/opencode_output_analysis/1_inkling_2_mini_performance.md) |
+| **VS Code Copilot** | **Qwen3.6-35B-A3B** | 3 | **6 mins 20 secs** | [`copilot/2_Qwen3.6_35B_A3B`](./.output_analysis/copilot_output_analysis/2_Qwen3.6_35B_A3B_performance.md) |
+| **VS Code Copilot** | Qwen3-Coder-30B-A3B | 3 | 13 mins 16 secs | [`copilot/3_Qwen3_Coder_30B_A3B`](./.output_analysis/copilot_output_analysis/3_Qwen3_Coder_30B_A3B_performance.md) |
+| **VS Code Copilot** | Inkling 2 Mini | 6 | 57 mins | [`copilot/1_inkling_2_mini`](./.output_analysis/copilot_output_analysis/1_inkling_2_mini_performance.md) |
+
+<table>
+  <tr>
+    <th width="50%">OpenCode · Qwen3.6-35B-A3B</th>
+    <th width="50%">VS Code Copilot · Inkling 2 Mini</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="./assets/opencode.png"><img src="./assets/opencode.png" alt="OpenCode session" width="100%" /></a>
+      <br />
+      <sub><code>turtlesim_circle</code> ROS 2 package build &amp; node check (<code>38.9 tok/s</code> · <code>2m 13s</code>)</sub>
+    </td>
+    <td align="center">
+      <a href="./assets/copilot.png"><img src="./assets/copilot.png" alt="VS Code Copilot session" width="100%" /></a>
+      <br />
+      <sub>Agent mode (<code>Inkling 2 Mini · 131K</code>) ဖြင့် repository ဖတ်နေပုံ</sub>
+    </td>
+  </tr>
+</table>
+
+<a id="documentation"></a>
+## $\color{red}{\text{Documentation}}$
+
+| Topic | Description | File |
+|---|---|---|
+| **Hardware Specs** | CPU, GPU VRAM (`12 GB`), RAM (`64 GB`) နှင့် hosting သုံးသပ်ချက် | [`To_Learn/desktop_specs.md`](./To_Learn/desktop_specs.md) |
+| **Recommended Models** | 12 GB VRAM အတွက် model ၅ ခု speed/quality နှိုင်းယှဉ်ချက် | [`To_Learn/99_recommended_models.md`](./To_Learn/99_recommended_models.md) |
+| **Server Parameters** | `llama-server` CLI flags နှင့် KV cache ရှင်းလင်းချက် | [`To_Learn/88_server_setup_params.md`](./To_Learn/88_server_setup_params.md) |
+| **Context Size Tests** | Inkling 2 Mini `128K` မှ `1M` context & KV quant benchmarks | [`To_Learn/01_inkling_2_mini_context_size_test.md`](./To_Learn/01_inkling_2_mini_context_size_test.md) |
+| **Q&A** | Hybrid VRAM+RAM, `f16`/`q8_0`/`q4_0` KV cache နှင့် cloud GPU options | [`Question_&_Answer/01_QA_for_inkling_2_mini.md`](./Question_&_Answer/01_QA_for_inkling_2_mini.md) |
 
 ## $\color{red}{\text{References}}$
 
-- [01 — Local Server Setup (server side)](./README/01_inkling_2_mini_local_server_setup_(server_side).md)
-- [02 — VS Code Copilot (client side)](./README/02_link_with_vs_code_(client_side).md)
-- [03 — OpenCode (client side)](./README/03_link_with_vs_open_code_(client_side).md)
-- [99 — Recommended Models](./README/99_recommended_models.md)
-- [Desktop Specs](./README/desktop_specs.md)
-- [Server App](./01_server_app/README.md) · [Copilot Client App](./02_copilot_client_app/README.md) · [OpenCode Client App](./03_opencode_client_app/README.md)
-- [Unsloth — GGUF model များ](https://huggingface.co/unsloth) · [llama.cpp](https://github.com/ggml-org/llama.cpp) · [OpenCode config docs](https://opencode.ai/docs/config/)
+- [01 — Local Server Setup & GUI](./01_server_app/README.md) · [02 — VS Code Copilot](./02_copilot_client_app/README.md) · [03 — OpenCode](./03_opencode_client_app/README.md)
+- [Unsloth GGUF Models](https://huggingface.co/unsloth) · [llama.cpp](https://github.com/ggml-org/llama.cpp) · [OpenCode Config Docs](https://opencode.ai/docs/config/)
