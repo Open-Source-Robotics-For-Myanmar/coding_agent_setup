@@ -1,32 +1,87 @@
-# $\color{#00c853}{\text{VS Code Copilot Client Config App}}$
+# $\color{#00c853}{\text{VS Code Copilot ချိတ်ဆက်ခြင်း}}$
 
-`app.py` သည် [01_server_app/app.py](../01_server_app/app.py) နှင့် ဒီဇိုင်းတူညီပြီး local `llama.cpp` server (`192.168.1.34:8081`) ကို VS Code Copilot `chatLanguageModels.json` နှင့် ချိတ်ဆက်ရန် Tkinter GUI configurator ဖြစ်သည်။
+Local `llama.cpp` server (`192.168.1.34:8081`) ကို VS Code Copilot `chatLanguageModels.json` နှင့် ချိတ်ရန်ဖြစ်သည်။
 
 ![VS Code Copilot Client Config](./assets/client_app.png)
 
-## $\color{red}{\text{အဓိက လုပ်ဆောင်ချက်များ}}$
+## $\color{red}{\text{၁။ Server စစ်ရန်}}$
 
-- **Dropdown Settings**: `Model` (`Inkling 2 Mini` / `Qwen3.6-35B-A3B` / `Qwen3-Coder-30B-A3B`)၊ `Context Size` (`2K` မှ `1M`)၊ `Max Output` (`2048`–`524288`)၊ `toolCalling` (`true`/`false`)၊ `vision` (`true`/`false`) နှင့် `apiType` (`chat-completions`/`responses`/`messages`) တို့ကို ရွေးချယ်နိုင်သည်။
-- **Colored Action Buttons**:
-  - `▶ Save to VS Code`: `~/.config/Code/User/chatLanguageModels.json` (သို့ ရွေးချယ်ထားသော JSON ဖိုင်) ထဲသို့ config ကို တိုက်ရိုက်သိမ်းပေးသည်။
-  - `↻ Check Server`: `GET /v1/models` ကို စစ်ဆေးပြီး server ပေါ် run နေသော model ကို status badge တွင် ပြသသည်။
-  - `↺ Reset Ctx Size`: ရွေးထားသော model ၏ `Context Size` နှင့် `Max Output` ကို မူလ default (`Inkling` `256K`/`64K`၊ `Qwen3.6` `256K`/`64K`၊ `Qwen3-Coder` `256K`/`64K`) သို့ ပြန်ချိန်ပေးသည်။
-  - `Copy JSON` / `Preview JSON` / `Clear Log`: JSON config ကူးယူခြင်းနှင့် Log console ရှင်းလင်းခြင်း။
-- **Context Token Usage**: `llama-server /slots` မှ active slot များထဲ usage အများဆုံးရှိသော slot ကို ၎င်း၏ context capacity နှင့် နှိုင်းပြီး progress bar ပြသည်။ Server က prompt token count မပေးလျှင် generated token အရေအတွက်ကို lower bound အဖြစ် `≥` ဖြင့်ပြသည်။ Idle ဖြစ်ချိန်တွင် `0` ပြသည်။ 10 စက္ကန့်တိုင်း update လုပ်သည်။ `/slots` မရနိုင်သော server တွင် usage မပြနိုင်ပါ။
-
-## $\color{red}{\text{အသုံးပြုပုံ}}$
+[01_server_app/README.md](../01_server_app/README.md) အတိုင်း server run ပြီး စစ်ပါ:
 
 ```bash
+curl http://192.168.1.34:8081/v1/models
+```
+
+## $\color{red}{\text{၂။ GUI ဖြင့် ချိတ်ရန်}}$
+
+`~/.config/Code/User/chatLanguageModels.json` ကို GUI မှ တိုက်ရိုက်သိမ်းပေးသည်။
+
+```bash
+# Tkinter မရှိလျှင်: sudo apt install python3-tk
 cd 02_copilot_client_app
-./setup_env.sh   # ပထမအကြိမ် environment နှင့် Tkinter စစ်ရန်
-./run.sh --check # JSON preview နှင့် server status CLI မှ စစ်ရန်
+./setup_env.sh   # ပထမအကြိမ်သာ
+./run.sh --check # config နှင့် server စစ်ရန်
 ./run.sh         # GUI ဖွင့်ရန်
 ```
 
-Linux တွင် Tkinter မရှိပါက `sudo apt install python3-tk` ဖြင့် install လုပ်ပါ။ `requirements.txt` တွင် third-party PyPI dependency မရှိပါ။
+- Model / Context (`256K`) / Max Output (`64K`) / `toolCalling` / `vision` / `apiType` ရွေးပြီး `▶ Save to VS Code` နှိပ်ပါ (`↻ Check Server` နှင့် `/slots` usage ပါသည်)။
+
+## $\color{red}{\text{၃။ Manual Config}}$
+
+`Ctrl+Shift+P` → `Chat: Manage Language Models` → **Add Models** > **Custom Endpoint** မှ `chatLanguageModels.json` ထဲ ထည့်ပါ (စက်တူလျှင် `127.0.0.1` သုံးပါ)။
+
+```json
+[
+  {
+    "name": "Llama.cpp",
+    "vendor": "customendpoint",
+    "apiKey": "local",
+    "apiType": "chat-completions",
+    "models": [
+      {
+        "id": "inkling-2-mini",
+        "name": "Inkling 2 Mini",
+        "url": "http://192.168.1.34:8081/v1/chat/completions",
+        "toolCalling": true,
+        "vision": true,
+        "maxInputTokens": 196608,
+        "maxOutputTokens": 65536
+      },
+      {
+        "id": "qwen3.6-35b-a3b",
+        "name": "Qwen3.6-35B-A3B",
+        "url": "http://192.168.1.34:8081/v1/chat/completions",
+        "toolCalling": true,
+        "vision": true,
+        "maxInputTokens": 196608,
+        "maxOutputTokens": 65536
+      },
+      {
+        "id": "qwen3-coder-30b-a3b",
+        "name": "Qwen3-Coder-30B-A3B",
+        "url": "http://192.168.1.34:8081/v1/chat/completions",
+        "toolCalling": true,
+        "vision": false,
+        "maxInputTokens": 196608,
+        "maxOutputTokens": 65536
+      }
+    ]
+  }
+]
+```
+
+- `id` == server `--alias` ဖြစ်ရမည်။ `maxInputTokens + maxOutputTokens <= 262144`။
+
+## $\color{red}{\text{၄။ ပြဿနာဖြေရှင်းနည်း}}$
+
+| ပြဿနာ | ဖြေရှင်းနည်း |
+|---|---|
+| ချိတ်ဆက်မရ | `--host 0.0.0.0 --port 8081` စစ် |
+| Model error | `id` နှင့် `--alias` တူမတူ စစ် |
+| Tool call မရ / `<\|im_start\|>` ထွက် | `--jinja` နှင့် `toolCalling: true` စစ် |
+| နှေး / OOM / ရပ် | `--ctx-size` (`128K`) နှင့် `maxInputTokens` / `maxOutputTokens` လျှော့ |
 
 ## $\color{red}{\text{References}}$
 
-- [app.py](app.py) — VS Code Copilot Client Config GUI
-- [VS Code setup guide](../README/02_link_with_vs_code_(client_side).md) — VS Code `chatLanguageModels.json` ချိတ်ဆက်နည်း
-- [../01_server_app/README.md](../01_server_app/README.md) — Local GGUF Model Server GUI app
+- [app.py](./app.py) · [requirements.txt](./requirements.txt) · [setup_env.sh](./setup_env.sh) · [run.sh](./run.sh) · [assets/client_app.png](./assets/client_app.png)
+- [Local GGUF Model Server](../01_server_app/README.md) · [Desktop specs](../To_Learn/desktop_specs.md)
