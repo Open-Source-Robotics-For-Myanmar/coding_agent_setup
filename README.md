@@ -109,7 +109,7 @@ flowchart TB
 
 **Prerequisites**: `Ubuntu 22.04` · `NVIDIA Driver` (CUDA 13.0) · `~66 GB` free disk · `python3-venv` · `python3-tk`
 
-### $\color{cyan}{\text{Step 1 — Server Setup & Start}}$
+### $\color{cyan}{\text{Step 1 — Server Setup and Start}}$
 
 [`01_server_app/README.md`](./01_server_app/README.md) အတိုင်း `llama.cpp`, local CUDA 13 libs နှင့် model GGUF များ ထည့်ပြီး run ပါ:
 
