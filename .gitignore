@@ -1,0 +1,37 @@
+# Python & virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configs, secrets & runtime artifacts
+.env
+.env.*
+*.local.json
+server_config.local.json
+chatLanguageModels.json
+opencode.jsonc
+slots/
+*.log
+
+# Model weights & downloaded binaries
+*.gguf
+*.bin
+*.safetensors
+*.whl
+*.tar.gz
+models/
+cuda13-libs/
+
+# Editors & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
