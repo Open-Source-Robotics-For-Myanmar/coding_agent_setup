@@ -28,7 +28,7 @@
 
 - **Hybrid GPU + RAM Offload** — `-cmoe --moe-cache-mib auto` ဖြင့် `12 GB` VRAM ပေါ်တွင် `256K` context အထိ run နိုင်သည်။
 - **3 Pre-Tuned Coding Models** — `Inkling 2 Mini`, `Qwen3.6-35B-A3B`, `Qwen3-Coder-30B-A3B` တို့အတွက် sampling, KV cache နှင့် vision config များ ပါဝင်သည်။
-- **Desktop GUI Suite** — Server runner (`01_server_app`) နှင့် Client configurators (`02_copilot_client_app`, `03_opencode_client_app`) + live `/slots` token meter ပါသည်။
+- **GUI Apps** — Server runner၊ Copilot/OpenCode config GUI များနှင့် OpenCode Desktop ကို သုံးနိုင်သည်။ Client config GUI များတွင် live `/slots` token meter ပါသည်။
 - **Zero System Pollution** — System CUDA မပြောင်းဘဲ local CUDA 13 libraries (`LD_LIBRARY_PATH`) ဖြင့်သာ အလုပ်လုပ်သည်။
 
 <details>
@@ -70,7 +70,8 @@ flowchart TB
     ServerGUI["01_server_app (Tkinter Server Runner)"]
 
     Copilot["VS Code Copilot Chat (chatLanguageModels.json)"]
-    OpenCode["OpenCode CLI / IDE (opencode.jsonc)"]
+    OpenCodeDesktop["OpenCode Desktop GUI"]
+    OpenCodeCLI["OpenCode CLI"]
     CopilotGUI["02_copilot_client_app (Config + /slots Monitor)"]
     OpenCodeGUI["03_opencode_client_app (JSONC Merge + /slots Monitor)"]
 
@@ -78,12 +79,14 @@ flowchart TB
     ServerGUI -.->|"Start / Stop / Env"| Server
 
     Server -->|"OpenAI /v1/chat/completions"| Copilot
-    Server -->|"OpenAI /v1/chat/completions"| OpenCode
+    Server -->|"OpenAI /v1/chat/completions"| OpenCodeDesktop
+    Server -->|"OpenAI /v1/chat/completions"| OpenCodeCLI
     Server -.->|"/v1/models & /slots"| CopilotGUI
     Server -.->|"/v1/models & /slots"| OpenCodeGUI
 
     CopilotGUI -.->|"Save config"| Copilot
-    OpenCodeGUI -.->|"Merge config"| OpenCode
+    OpenCodeGUI -.->|"Merge shared config"| OpenCodeDesktop
+    OpenCodeGUI -.->|"Merge shared config"| OpenCodeCLI
 
     classDef modelStyle fill:#4e342e,stroke:#ffb74d,stroke-width:2px,color:#fff8e1
     classDef serverStyle fill:#1b5e20,stroke:#66bb6a,stroke-width:2px,color:#e8f5e9
@@ -94,7 +97,7 @@ flowchart TB
     class Models modelStyle
     class Server serverStyle
     class Copilot copilotStyle
-    class OpenCode opencodeStyle
+    class OpenCodeDesktop,OpenCodeCLI opencodeStyle
     class ServerGUI,CopilotGUI,OpenCodeGUI guiStyle
 ```
 
@@ -102,7 +105,7 @@ flowchart TB
 |---|---|---|---|
 | **Server** | `llama.cpp` + CUDA 13 setup, CLI commands, Tkinter GUI | `llama-server` (`:8081`) | [`01_server_app/README.md`](./01_server_app/README.md) |
 | **Copilot** | Custom Endpoint (BYOK) setup & monitor GUI | `chatLanguageModels.json` | [`02_copilot_client_app/README.md`](./02_copilot_client_app/README.md) |
-| **OpenCode** | OpenCode v2.4.6 setup, JSONC merge & monitor GUI | `opencode.jsonc` | [`03_opencode_client_app/README.md`](./03_opencode_client_app/README.md) |
+| **OpenCode** | Desktop GUI and CLI setup, shared JSONC config GUI & monitor | `opencode.jsonc` | [`03_opencode_client_app/README.md`](./03_opencode_client_app/README.md) |
 
 <a id="quick-start"></a>
 ## $\color{red}{\text{Quick Start}}$
@@ -127,12 +130,13 @@ curl http://192.168.1.34:8081/v1/models
 
 ### $\color{cyan}{\text{Step 3 — Connect a Coding Client}}$
 
-Client GUI နှစ်ခုလုံးတွင် `./setup_env.sh && ./run.sh` ဖြင့် config တိုက်ရိုက်သိမ်းနိုင်ပြီး `/slots` မှ context token usage ကို 10 စက္ကန့်တိုင်း ပြပေးသည်။
+OpenCode GUI နဲ့ CLI နှစ်ခုလုံးက `~/.config/opencode/opencode.jsonc` ကိုမျှဝေသုံးသည်။
 
 | Client | Workflow | Setup Guide |
 |---|---|---|
-| **VS Code Copilot** | IDE Chat UI (`Ask` / `Agent` mode) ဖြင့် code edit လုပ်ရန် | [`02_copilot_client_app/README.md`](./02_copilot_client_app/README.md) |
-| **OpenCode** | Terminal workflow နှင့် context ကိုယ်တိုင်ထိန်းချုပ်ရန် | [`03_opencode_client_app/README.md`](./03_opencode_client_app/README.md) |
+| **OpenCode Desktop (GUI)** | Desktop မှ project ဖွင့်ပြီး `llama-cpp/<model-id>` ကိုသုံးရန် | [လမ်းညွှန်](./03_opencode_client_app/README.md) — install အပိုင်း ၂၊ config အပိုင်း ၄ သို့ ၅ |
+| **OpenCode CLI** | Project folder ထဲက `opencode` ကို run ရန် | [လမ်းညွှန်](./03_opencode_client_app/README.md) — install အပိုင်း ၃၊ config အပိုင်း ၄ သို့ ၅ |
+| **VS Code Copilot** | IDE ရဲ့ `Ask` / `Agent` mode မှာ code edit လုပ်ရန် | [လမ်းညွှန်](./02_copilot_client_app/README.md) |
 
 <a id="models"></a>
 ## $\color{red}{\text{Supported Models (12 GB VRAM)}}$
@@ -197,5 +201,5 @@ ROS 2 `turtlesim` task များကို local `RTX 3060 12 GB` server ပ�
 
 ## $\color{red}{\text{References}}$
 
-- [01 — Local Server Setup & GUI](./01_server_app/README.md) · [02 — VS Code Copilot](./02_copilot_client_app/README.md) · [03 — OpenCode](./03_opencode_client_app/README.md)
-- [Unsloth GGUF Models](https://huggingface.co/unsloth) · [llama.cpp](https://github.com/ggml-org/llama.cpp) · [OpenCode Config Docs](https://opencode.ai/docs/config/)
+- [01 — Local Server Setup & GUI](./01_server_app/README.md) · [02 — VS Code Copilot](./02_copilot_client_app/README.md) · [03 — OpenCode GUI and CLI](./03_opencode_client_app/README.md)
+- [Unsloth GGUF Models](https://huggingface.co/unsloth) · [llama.cpp](https://github.com/ggml-org/llama.cpp) · [OpenCode Desktop](https://opencode.ai/desktop) · [OpenCode Config Docs](https://opencode.ai/docs/config/)
